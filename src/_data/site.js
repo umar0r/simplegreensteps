@@ -4,6 +4,6 @@ export default {
   description: "Small, practical ways to live a little greener.",
   author: "Simple Green Steps",
   language: "en-GB",
-  // GitHub Actions supplies the real address; this is the fallback.
+  // Used for the feed, sitemap and share links.
   url: (process.env.SITE_URL || "https://simplegreensteps.com").replace(/\/$/, ""),
 };
