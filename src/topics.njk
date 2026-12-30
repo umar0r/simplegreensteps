@@ -1,0 +1,7 @@
+---
+layout: base.njk
+title: Topics
+permalink: /topics/
+---
+<h1>Topics</h1>
+<ul class="topics">{% for topic in collections.topics %}<li><a href="/topics/{{ topic.name | slugify }}/">{{ topic.name }}</a> <span>{{ topic.posts.length }}</span></li>{% endfor %}</ul>

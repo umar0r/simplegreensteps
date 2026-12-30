@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --ink: #14261b; --muted: #56675c; --green: #176b3a; --line: #d3dfd6; --wash: #edf5ef;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1a13; --ink: #e6efe8; --muted: #a0b3a6; --green: #7fd29c; --line: #2b3d31; --wash: #18271d; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 46rem; padding: 0 1.25rem;
+  background: var(--bg); color: var(--ink);
+  font: 1.125rem/1.65 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+a { color: var(--green); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: .5rem; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 6vw, 2.75rem); margin: 0 0 1rem; }
+
+.site-header, .site-footer { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; justify-content: space-between; align-items: center; }
+.site-header { padding: 1.5rem 0; margin-bottom: 2.5rem; }
+.brand { display: flex; gap: .6rem; align-items: center; font-weight: 700; text-decoration: none; }
+.site-header nav { display: flex; gap: 1.25rem; }
+.site-header nav a { padding: .5rem 0; }
+.site-footer { margin-top: 4rem; padding: 1.5rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 1rem; }
+
+.intro { max-width: 18ch; margin-bottom: 2.5rem; }
+.posts { list-style: none; margin: 0; padding: 0; }
+.posts li { display: grid; grid-template-columns: 10rem 1fr; gap: 0 1.5rem; padding: 1.5rem 0; border-top: 1px solid var(--line); }
+.posts time, .meta { color: var(--muted); font-size: 1rem; }
+.posts h2 { font-size: 1.35rem; margin: 0; }
+.posts p { margin: .4rem 0 0; }
+@media (max-width: 36rem) { .posts li { grid-template-columns: 1fr; gap: .25rem; } }
+.pager { display: flex; justify-content: space-between; margin-top: 1.5rem; }
+.topics { padding: 0; list-style: none; }
+.topics li { padding: .6rem 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
+.topics span { color: var(--muted); }
+
+.meta a { margin-left: .75rem; }
+.post-header { margin-bottom: 2rem; }
+.prose { max-width: 38rem; }
+.prose h2 { margin: 2.25rem 0 .5rem; font-size: 1.5rem; }
+img, iframe, video { max-width: 100%; height: auto; border-radius: 6px; }
+iframe { aspect-ratio: 16 / 9; width: 100%; }
+blockquote { margin: 1.5rem 0; padding: .25rem 1.25rem; background: var(--wash); border-radius: 6px; }
+code { font-size: .9em; background: var(--wash); padding: .1em .3em; border-radius: 4px; }
+pre { background: var(--wash); padding: 1rem; overflow-x: auto; border-radius: 6px; }
+pre code { padding: 0; background: none; }
+table { display: block; overflow-x: auto; border-collapse: collapse; }
+th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--line); text-align: left; }
+.back { margin-top: 3rem; }
