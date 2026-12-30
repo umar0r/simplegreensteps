@@ -1,6 +1,6 @@
 # Simple Green Steps blog
 
-Posts are Markdown files. Pushing to `main` rebuilds and publishes the site on DigitalOcean App Platform.
+Posts are Markdown files. Pushing to `main` rebuilds and publishes the site on GitHub Pages.
 
 ## Write a post
 
@@ -19,23 +19,32 @@ imageAlt: What the photo shows
 Your post goes here.
 ```
 
-`tags`, `image` and `imageAlt` are optional. Add `draft: true` to keep a post off the live site.
+`tags`, `image` and `imageAlt` are optional. Add `draft: true` to keep a post off the live site (it is still visible in the repository if that is public).
 
-## First-time setup (DigitalOcean App Platform)
+## First-time setup
 
-1. Choose **Create > App Platform**, connect GitHub and pick this repository, branch `main`. Leave **Autodeploy** on.
-2. Make sure the component type is **Static Site** (a Web Service is paid).
-3. Set the build command to `npm run build` and the output directory to `_site`.
-4. Check the plan shows $0, then create the app.
+1. In **Settings > Pages**, set **Source** to **GitHub Actions**.
+2. In **Actions > Publish blog**, choose **Run workflow**.
 
 ## Connect simplegreensteps.com
 
-1. In the app's **Settings > Domains**, add `simplegreensteps.com` and `www.simplegreensteps.com`.
-2. Add the DNS records it shows you at your domain registrar, replacing any old website records for `@` and `www`. Leave email records (`MX`, `TXT` and mail `CNAME`s) alone.
+1. In **Settings > Pages**, enter `simplegreensteps.com` under **Custom domain**.
+2. At your domain registrar, remove old `A`, `AAAA` or `CNAME` records for `@` and `www`, leaving email (`MX`, `TXT`) records alone. Then add:
+
+   | Type | Name | Value |
+   | --- | --- | --- |
+   | A | @ | 185.199.108.153 |
+   | A | @ | 185.199.109.153 |
+   | A | @ | 185.199.110.153 |
+   | A | @ | 185.199.111.153 |
+   | CNAME | www | YOUR-GITHUB-USERNAME.github.io |
+
+3. When the DNS check passes, tick **Enforce HTTPS**.
+4. Run the **Publish blog** workflow again, so links use the new address.
 
 ## Run it on your computer
 
-Needs Node 22. Run `npm install`, then `npm start`. Drafts are shown.
+Needs Node 20 or later. Run `npm install`, then `npm start`. Drafts are shown.
 
 ## Change things
 
