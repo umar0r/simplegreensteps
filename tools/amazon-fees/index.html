@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amazon UK fee checker</title>
+<meta name="claude:search" content="A calculator for UK wholesale resellers. Enter a trade pack price, Amazon selling price, category and parcel size to see VAT, referral fees, FBA fees, profit per item and the lowest price worth selling at. Paste a wholesaler's product list to work through many items.">
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ececf4);--soft:light-dark(#5b5a63,#a9a9ba);--line:light-dark(#d5d5de,#34364a);--field:light-dark(#f3f3f7,#1a1c2b);--blue:light-dark(#1d2bd8,#9aa3ff);--bad:light-dark(#b3201a,#ff8d85);--good:light-dark(#0b6b3a,#74d69d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:20px 16px 48px}
+h1{font-size:32px;line-height:1.1;margin:0 0 16px}h2{font-size:20px;margin:28px 0 10px}
+p{max-width:68ch}small,.soft{color:var(--soft);font-size:14px}
+label{display:block;font-size:14px}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit;width:100%;min-height:44px;padding:8px 10px;margin-top:4px;background:var(--field);border:1px solid var(--line);border-radius:6px}
+button{cursor:pointer;background:var(--blue);color:var(--bg);border:0;font-weight:600}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;min-height:22px;margin:0;flex:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}.wide{grid-column:1/-1}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(min-width:800px){.cols{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}.cols h2{margin-top:0}}
+#profit{font-size:44px;font-weight:700;line-height:1.1}.bad{color:var(--bad)}.good{color:var(--good)}
+dl{margin:14px 0}dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.total{font-weight:700}a{color:var(--blue)}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.item button{width:auto;flex:none;margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Amazon UK fee checker</h1>
+<div class="cols">
+<form id="form">
+  <h2>Product</h2>
+  <div class="grid">
+    <label class="wide">Name<input id="name" value="Uno Card Game"></label>
+    <label>Trade price per pack, before VAT (£)<input id="pack" type="number" inputmode="decimal" min="0" step="any" value="6.14"></label>
+    <label>Items in the pack<input id="qty" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
+    <label>Amazon selling price (£)<input id="sell" type="number" inputmode="decimal" min="0" step="any" value="4.89"></label>
+    <label>Items per Amazon sale<input id="bundle" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
+    <label class="wide">Amazon category<select id="cat"></select></label>
+    <label>VAT on the product<select id="vat"><option value="20">20% (most things)</option><option value="5">5%</option><option value="0">0% (books, most food)</option></select></label>
+    <label>Other cost per sale (£)<input id="other" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+  </div>
+  <label class="check"><input id="reg" type="checkbox">I'm VAT registered</label>
+  <label class="check"><input id="ind" type="checkbox">Individual plan (75p a sale)</label>
+  <h2>Delivery</h2>
+  <label>Who sends it?<select id="ship"><option value="fba">Amazon (FBA)</option><option value="fbm">Me</option></select></label>
+  <div id="fba" style="margin-top:12px">
+    <div class="four">
+      <label>L (cm)<input id="l" type="number" inputmode="decimal" min="0" step="any" value="15"></label>
+      <label>W (cm)<input id="w" type="number" inputmode="decimal" min="0" step="any" value="10"></label>
+      <label>H (cm)<input id="h" type="number" inputmode="decimal" min="0" step="any" value="2.4"></label>
+      <label>Grams<input id="g" type="number" inputmode="decimal" min="0" step="any" value="150"></label>
+    </div>
+    <small>Packed size and weight of one Amazon sale. The Uno numbers are an estimate.</small>
+  </div>
+  <label id="fbm" style="margin-top:12px" hidden>Postage and packaging per sale, as you pay it (£)<input id="post" type="number" inputmode="decimal" min="0" step="any" value="3.50"></label>
+</form>
+<section aria-live="polite">
+  <h2>Profit per sale</h2>
+  <div id="profit"></div><div id="ratio" class="soft"></div>
+  <dl id="lines"></dl>
+  <label>Profit I want per sale (£)<input id="target" type="number" inputmode="decimal" min="0" step="any" value="2"></label>
+  <p id="need"></p>
+  <p><a id="find" target="_blank" rel="noopener">Find it on Amazon</a></p>
+</section>
+</div>
+<h2>Paste a wholesaler list</h2>
+<label>Copy products from a page laid out like Harrisons Direct<textarea id="paste" rows="4"></textarea></label>
+<button id="read" type="button">Read products</button>
+<div id="list"></div>
+<h2>What this covers</h2>
+<p class="soft">Fees checked 30 December 2026. Referral rates are from Amazon's UK pricing page. FBA, media closing and digital services fees are from third-party copies of Amazon's rate card. It leaves out storage, returns, ads, the £25 monthly plan, oversize items and dangerous goods, and clothing FBA rates are approximate. FBA rates are due to change on 15 January 2027. Use Amazon's own calculator before you buy stock.</p>
+<p id="stale" class="bad" hidden>The FBA rates here are out of date: Amazon's new ones started on 15 January 2027. Update the FBA table in this file.</p>
+</main>
+<script>
+{
+// ---- RATES: edit these when Amazon changes them ----
+// flat: one rate. step: [up to £, rate] applies to the whole price. slice: rate changes only on the part above £.
+const flat=r=>()=>r, step=(...b)=>p=>b.find(([max])=>p<=max)[1], X=Infinity;
+const slice=(at,a,b)=>p=>p?(Math.min(p,at)*a+Math.max(0,p-at)*b)/p:a;
+const now=new Date(), NEW_YEAR_RATES=new Date(2027,0,15);
+const peak=now>=new Date(2026,9,15)&&now<NEW_YEAR_RATES;
+const ten=step([10,.08],[X,.15]), food=step([10,.05],[X,.15]);
+// name: [rate, options] low = Low-Price FBA limit (default £20), min = minimum fee (default 25p), close = closing fee
+const CATS={
+"Office Products (pens, stationery)":[flat(.15),{low:10}],
+"Toys and Games":[flat(.15)],
+"Books":[flat(.15),{low:10,min:0,close:p=>p<5?.5:1}],
+"Sports and Outdoors":[flat(.15)],
+"Amazon Device Accessories":[flat(.45),{low:10}],
+"Automotive":[slice(45,.15,.09)],
+"Baby Products":[ten],
+"Beauty, Health and Personal Care":[ten,{low:10}],
+"Beer, Wine and Spirits":[flat(.10)],
+"Business, Industrial and Scientific":[flat(.15),{low:10}],
+"Clothing and Accessories":[(p,fba)=>p<=15?.05:p<=20?.10:fba?slice(40,.15,.07)(p):.15],
+"Commercial Electrical and Energy":[flat(.12)],
+"Compact Appliances":[flat(.15)],
+"Computers":[flat(.07)],
+"Consumer Electronics":[flat(.07)],
+"Cycling Accessories":[flat(.15)],
+"DVD, Music and Video":[flat(.15),{min:0,close:()=>.5}],
+"Electronic Accessories":[slice(100,.15,.08)],
+"Eyewear":[flat(.15)],
+"Footwear":[flat(.15)],
+"Full-Size Appliances":[flat(.07)],
+"Furniture":[slice(175,.15,.10)],
+"Furniture Accessories":[flat(.13)],
+"Grocery and Gourmet":[food,{low:10,min:0}],
+"Handmade":[flat(.12)],
+"Home Adhesives and Cable Ties":[flat(.13)],
+"Home Linen and Rugs":[now>=NEW_YEAR_RATES?step([20,.08],[X,.15]):flat(.15)],
+"Home Products":[step([20,.08],[X,.15])],
+"Jewellery":[slice(225,.20,.05)],
+"Kitchen":[flat(.15),{low:10}],
+"Lawn and Garden":[flat(.15)],
+"Luggage, Rucksacks and Handbags":[flat(.15)],
+"Mattresses":[flat(.15)],
+"Musical Instruments and AV":[flat(.12)],
+"Packing Materials":[flat(.15)],
+"Pet Clothing and Food":[food],
+"Pet Supplies":[flat(.15)],
+"Printer and Scanner Accessories":[slice(100,.15,.08)],
+"Software":[flat(.15),{min:0,close:()=>.5}],
+"Tools and Home Improvement":[flat(.13)],
+"Tyres":[flat(.07)],
+"Video Games and Accessories":[flat(.15),{min:0,close:()=>.5}],
+"Video Game Consoles":[flat(.08),{min:0,close:()=>.5}],
+"Vitamins and Supplements":[food],
+"Watches":[slice(225,.15,.05)],
+"Work and Safety Gloves":[ten],
+"Everything else":[flat(.15)]};
+// [tier, max cm longest first, bands of [grams, standard, peak, low-price]]
+const FBA=[
+["Light envelope",[33,23,2.5],[[20,1.83,1.83,1.46],[40,1.87,1.87,1.50],[60,1.89,1.89,1.52],[80,2.07,2.07,1.67],[100,2.08,2.08,1.70]]],
+["Standard envelope",[33,23,2.5],[[210,2.10,2.10,1.73],[460,2.16,2.16,1.87]]],
+["Large envelope",[33,23,4],[[960,2.72,2.79,2.42]]],
+["Extra-large envelope",[33,23,6],[[960,2.94,3.01,2.65]]],
+["Small parcel",[35,25,12],[[150,2.91,3.02,2.67],[400,3.00,3.11,2.70],[900,3.04,3.15],[1400,3.05,3.16],[1900,3.25,3.37],[3900,3.27,3.39]]],
+["Standard parcel",[45,34,26],[[150,2.94,3.05],[400,3.01,3.12],[900,3.06,3.18],[1400,3.26,3.38],[1900,3.48,3.61],[2900,3.49,3.62],[3900,3.54,3.67],[5900,3.56,3.69],[8900,3.57,3.70],[11900,3.58,3.71]]]];
+const FUEL=.02, DIGITAL=.02, FEE_VAT=.20, INDIVIDUAL=.75;
+// ---- end of rates ----
+
+const $=id=>document.getElementById(id), num=id=>Math.max(0,parseFloat($(id).value)||0);
+const gbp=n=>(n<-.004?"−":"")+"£"+Math.abs(n).toFixed(2);
+
+function fbaFee(d,g,low){
+  const s=[...d].sort((a,b)=>b-a);
+  for(const [tier,max,bands] of FBA){
+    if(!s.every((x,i)=>x<=max[i])||g>bands.at(-1)[0])continue;
+    const lb=low&&bands.find(b=>g<=b[0]&&b[3]);
+    if(lb)return{tier,fee:lb[3],low:true};
+    const wt=tier.includes("parcel")?Math.max(g,s[0]*s[1]*s[2]/5000*1000):g;
+    const b=bands.find(b=>wt<=b[0]);
+    if(b)return{tier,fee:b[peak?2:1]};
+  }
+  return null;
+}
+function calc(p,price){
+  const [rate,o={}]=CATS[p.cat], v=p.vat/100, fba=p.ship==="fba";
+  const goods=p.pack/p.qty*p.bundle, goodsVat=p.reg?0:goods*v;
+  const saleVat=p.reg?price-price/(1+v):0;
+  const referral=Math.max(price*rate(price,fba),o.min??.25), closing=o.close?o.close(price):0;
+  let f=null,ship=p.post;
+  if(fba){f=fbaFee(p.dims,p.g,price<=(o.low??20));if(!f)return null;ship=f.fee*(1+FUEL);}
+  const digital=(referral+closing+(fba?ship:0))*DIGITAL, plan=p.ind?INDIVIDUAL:0;
+  const feeVat=p.reg?0:(referral+closing+digital+plan+(fba?ship:0))*FEE_VAT;
+  const profit=price-saleVat-goods-goodsVat-referral-closing-ship-digital-plan-feeVat-p.other;
+  return{goods,goodsVat,saleVat,referral,closing,ship,digital,plan,feeVat,profit,f,spend:goods+goodsVat+p.other};
+}
+const read=()=>({pack:num("pack"),qty:Math.max(1,num("qty")),bundle:Math.max(1,num("bundle")),cat:$("cat").value,vat:+$("vat").value,reg:$("reg").checked,ind:$("ind").checked,ship:$("ship").value,dims:[num("l"),num("w"),num("h")],g:num("g"),post:num("post"),other:num("other")});
+function lowest(p,target){for(let c=1;c<=100000;c++){const r=calc(p,c/100);if(!r)return null;if(r.profit>=target)return c/100;}return null;}
+
+function show(){
+  const p=read(), price=num("sell"), fba=p.ship==="fba";
+  $("fba").hidden=!fba;$("fbm").hidden=fba;
+  $("find").href="https://www.amazon.co.uk/s?k="+encodeURIComponent($("name").value);
+  const missing=fba&&(!p.g||p.dims.some(x=>!x)), r=missing||!price?null:calc(p,price);
+  $("lines").replaceChildren();$("ratio").textContent="";$("need").textContent="";
+  $("profit").className=r?(r.profit<0?"bad":"good"):"";
+  if(!r){$("profit").textContent="–";$("ratio").textContent=missing?"Enter the size and weight.":!price?"Enter the Amazon price.":"Too big or heavy: oversize isn't covered.";}
+  else{
+    $("profit").textContent=gbp(r.profit);
+    $("ratio").textContent=`${(r.profit/price*100).toFixed(0)}% of the selling price`+(r.spend?`, ${(r.profit/r.spend*100).toFixed(0)}% return on stock`:"");
+    for(const [k,x,cls] of [["Amazon price",price],["VAT you owe on the sale",-r.saleVat],["Stock before VAT",-r.goods],["VAT on stock",-r.goodsVat],["Referral fee",-r.referral],["Media closing fee",-r.closing],[r.f?`FBA: ${r.f.tier.toLowerCase()}${r.f.low?", low-price rate":""}`:"Postage and packaging",-r.ship],["Digital services fee",-r.digital],["Individual plan fee",-r.plan],["VAT on Amazon's fees",-r.feeVat],["Other cost",-p.other],["Profit",r.profit,"total"]]){
+      if(!x&&!cls)continue;
+      const d=document.createElement("div"),t=document.createElement("dt"),v=document.createElement("dd");
+      if(cls)d.className=cls;t.textContent=k;v.textContent=gbp(x);d.append(t,v);$("lines").append(d);
+    }
+  }
+  if(!missing){const t=num("target"),m=lowest(p,t);if(m)$("need").textContent=`Needs to sell for at least ${gbp(m)} to make ${gbp(t)}.`;}
+  try{localStorage.setItem("feeChecker",JSON.stringify(Object.fromEntries([...document.querySelectorAll("input,select,textarea")].map(e=>[e.id,e.type==="checkbox"?e.checked:e.value]))));}catch{}
+}
+function parse(text){
+  const out=[];let last="",cur=null;
+  for(const line of text.split("\n").map(s=>s.trim()).filter(Boolean)){
+    const q=line.match(/^Pack Quantity:\s*(\d+)/i), m=line.match(/^£\s*([\d,]+(?:\.\d+)?)/);
+    if(/^Product Code:/i.test(line)){cur={name:last,qty:1};}
+    else if(q&&cur)cur.qty=+q[1]||1;
+    else if(m&&cur){cur.pack=+m[1].replace(/,/g,"");out.push(cur);cur=null;}
+    last=line;
+  }
+  return out;
+}
+function list(){
+  const items=parse($("paste").value), v=+$("vat").value/100, box=$("list");box.replaceChildren();
+  if(!items.length){box.textContent=$("paste").value.trim()?"No products found. Each one needs a Product Code, a Pack Quantity and a £ price line.":"";return;}
+  for(const i of items){
+    const d=document.createElement("div"),t=document.createElement("div"),s=document.createElement("small"),b=document.createElement("button");
+    d.className="item";b.type="button";b.textContent="Check";b.setAttribute("aria-label","Check "+i.name);
+    s.textContent=`${gbp(i.pack/i.qty)} each, ${gbp(i.pack/i.qty*(1+v))} with VAT`;
+    t.append(i.name,document.createElement("br"),s);
+    b.onclick=()=>{$("name").value=i.name;$("pack").value=i.pack;$("qty").value=i.qty;$("bundle").value=1;for(const k of["sell","l","w","h","g"])$(k).value="";show();scrollTo(0,0);$("sell").focus();};
+    d.append(t,b);box.append(d);
+  }
+}
+$("cat").append(...Object.keys(CATS).map(c=>new Option(c,c)));$("cat").value="Toys and Games";
+try{const s=JSON.parse(localStorage.getItem("feeChecker"));for(const k in s){const e=$(k);if(e)e.type==="checkbox"?e.checked=s[k]:e.value=s[k];}}catch{}
+if(!$("cat").value)$("cat").value="Everything else";
+$("stale").hidden=now<NEW_YEAR_RATES;
+$("form").onsubmit=e=>e.preventDefault();
+document.addEventListener("input",show);$("read").onclick=list;$("vat").addEventListener("change",list);
+show();list();
+}
+</script>
+</body>
+</html>

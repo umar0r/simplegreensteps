@@ -23,6 +23,7 @@ export default function (eleventyConfig) {
     "src/style.css": "style.css",
     "src/favicon.svg": "favicon.svg",
     "src/images": "images",
+    "tools/amazon-fees": "amazon-fees",
   });
 
   // `draft: true` posts show in `npm start` but are left out of the live build.

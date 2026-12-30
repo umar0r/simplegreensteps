@@ -46,6 +46,10 @@ Your post goes here.
 
 Needs Node 20 or later. Run `npm install`, then `npm start`. Drafts are shown.
 
+## Amazon fee checker
+
+`tools/amazon-fees/index.html` is a standalone calculator, published at `/amazon-fees/`. Nothing on the blog links to it and it asks search engines not to list it, but anyone with the address can open it. To update Amazon's fees, edit the block marked `RATES` in that file.
+
 ## Change things
 
 - Name and tagline: `src/_data/site.js`
